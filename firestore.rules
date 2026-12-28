@@ -1,0 +1,361 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSubject(val) {
+      return val is string && val in [
+        'Physics',
+        'Chemistry',
+        'Biology',
+        'Mathematics',
+        'Computer Science',
+        'General Science'
+      ];
+    }
+
+    function isValidLevel(val) {
+      return val is string && val in ['School', 'High School', 'Beginner', 'Advanced'];
+    }
+
+    function isValidDifficulty(val) {
+      return val is string && val in ['Beginner', 'Intermediate', 'Advanced'];
+    }
+
+    function isValidStyle(val) {
+      return val is string && val in ['Simple', 'Detailed', 'Exam Preparation'];
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isOptionalList(data, key, maxLen) {
+      return !(key in data) || (data[key] is list && data[key].size() <= maxLen);
+    }
+
+    function isOptionalMap(data, key) {
+      return !(key in data) || (data[key] is map);
+    }
+
+    // Validation blueprint: UserProfile
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'preferredSubject',
+          'preferredLevel',
+          'preferredStyle',
+          'lessonsGenerated',
+          'quizzesCompleted',
+          'totalQuizCorrect',
+          'totalQuizQuestions',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'photoURL',
+          'preferredSubject',
+          'preferredLevel',
+          'preferredStyle',
+          'lessonsGenerated',
+          'quizzesCompleted',
+          'totalQuizCorrect',
+          'totalQuizQuestions',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidId(data.uid)
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 120
+        && isOptionalString(data, 'photoURL', 500)
+        && isValidSubject(data.preferredSubject)
+        && isValidLevel(data.preferredLevel)
+        && isValidStyle(data.preferredStyle)
+        && data.lessonsGenerated is number && data.lessonsGenerated >= 0 && data.lessonsGenerated <= 100000
+        && data.quizzesCompleted is number && data.quizzesCompleted >= 0 && data.quizzesCompleted <= 100000
+        && data.totalQuizCorrect is number && data.totalQuizCorrect >= 0 && data.totalQuizCorrect <= 1000000
+        && data.totalQuizQuestions is number && data.totalQuizQuestions >= 0 && data.totalQuizQuestions <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: SavedLesson
+    function isValidSavedLesson(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'topic',
+          'subject',
+          'level',
+          'difficulty',
+          'style',
+          'isFavorite',
+          'quizCompleted',
+          'introduction',
+          'definition',
+          'basicConcepts',
+          'detailedExplanation',
+          'howItWorks',
+          'typesAndClassifications',
+          'importantComponents',
+          'realLifeApplications',
+          'scientificExamples',
+          'advantagesAndDisadvantages',
+          'importantFacts',
+          'summary',
+          'keyTerms',
+          'faqs',
+          'quiz',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'topic',
+          'subject',
+          'level',
+          'difficulty',
+          'style',
+          'isFavorite',
+          'quizCompleted',
+          'quizScore',
+          'introduction',
+          'definition',
+          'basicConcepts',
+          'detailedExplanation',
+          'howItWorks',
+          'typesAndClassifications',
+          'importantComponents',
+          'realLifeApplications',
+          'scientificExamples',
+          'advantagesAndDisadvantages',
+          'importantFacts',
+          'summary',
+          'keyTerms',
+          'faqs',
+          'quiz',
+          'formulas',
+          'flowchart',
+          'diagram',
+          'comparisonTable',
+          'uncertaintyNote',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 200
+        && isValidSubject(data.subject)
+        && isValidLevel(data.level)
+        && isValidDifficulty(data.difficulty)
+        && isValidStyle(data.style)
+        && data.isFavorite is bool
+        && data.quizCompleted is bool
+        && isOptionalNumber(data, 'quizScore', 0, 100)
+        && data.introduction is string && data.introduction.size() <= 6000
+        && data.definition is string && data.definition.size() <= 3000
+        && data.basicConcepts is list && data.basicConcepts.size() <= 20
+        && data.detailedExplanation is string && data.detailedExplanation.size() <= 12000
+        && data.howItWorks is list && data.howItWorks.size() <= 20
+        && data.typesAndClassifications is list && data.typesAndClassifications.size() <= 20
+        && data.importantComponents is list && data.importantComponents.size() <= 20
+        && data.realLifeApplications is list && data.realLifeApplications.size() <= 20
+        && data.scientificExamples is list && data.scientificExamples.size() <= 20
+        && data.advantagesAndDisadvantages is map
+        && data.importantFacts is list && data.importantFacts.size() <= 20
+        && data.summary is string && data.summary.size() <= 4000
+        && data.keyTerms is list && data.keyTerms.size() <= 30
+        && data.faqs is list && data.faqs.size() <= 20
+        && data.quiz is list && data.quiz.size() <= 15
+        && isOptionalList(data, 'formulas', 15)
+        && isOptionalMap(data, 'flowchart')
+        && isOptionalMap(data, 'diagram')
+        && isOptionalMap(data, 'comparisonTable')
+        && isOptionalString(data, 'uncertaintyNote', 2000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: QuizAttempt
+    function isValidQuizAttempt(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'lessonId',
+          'topic',
+          'subject',
+          'difficulty',
+          'correctCount',
+          'totalCount',
+          'percentage',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'lessonId',
+          'topic',
+          'subject',
+          'difficulty',
+          'correctCount',
+          'totalCount',
+          'percentage',
+          'createdAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.lessonId is string && data.lessonId.size() >= 1 && data.lessonId.size() <= 128
+        && data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 200
+        && isValidSubject(data.subject)
+        && isValidDifficulty(data.difficulty)
+        && data.correctCount is number && data.correctCount >= 0 && data.correctCount <= 50
+        && data.totalCount is number && data.totalCount >= 1 && data.totalCount <= 50
+        && data.correctCount <= data.totalCount
+        && data.percentage is number && data.percentage >= 0 && data.percentage <= 100
+        && data.createdAt is timestamp;
+    }
+
+    // User profile documents (owner-isolated)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'photoURL',
+            'preferredSubject',
+            'preferredLevel',
+            'preferredStyle',
+            'updatedAt'
+          ])
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'lessonsGenerated',
+            'updatedAt'
+          ])
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'quizzesCompleted',
+            'totalQuizCorrect',
+            'totalQuizQuestions',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+
+      // Saved lessons subcollection
+      match /lessons/{lessonId} {
+        allow get: if isValidId(userId) && isValidId(lessonId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(lessonId)
+          && isOwner(userId)
+          && isValidSavedLesson(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(lessonId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid
+          && isValidSavedLesson(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['isFavorite', 'updatedAt'])
+            ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['quizCompleted', 'quizScore', 'updatedAt'])
+          );
+
+        allow delete: if isVerified()
+          && isValidId(userId)
+          && isValidId(lessonId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // Quiz attempt history subcollection (append-only or owner-delete)
+      match /quizAttempts/{attemptId} {
+        allow get: if isValidId(userId) && isValidId(attemptId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(attemptId)
+          && isOwner(userId)
+          && isValidQuizAttempt(incoming(), userId)
+          && incoming().createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isVerified()
+          && isValidId(userId)
+          && isValidId(attemptId)
+          && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SciLearn AI",
+  "description": "An AI-powered science learning platform that turns any topic into clear, structured lessons with visual diagrams, math formulas, quizzes, and interactive tutoring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

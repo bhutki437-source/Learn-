@@ -1,0 +1,278 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Stores a student's learning preferences and aggregate study progress.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "preferredSubject": {
+          "type": "string",
+          "enum": ["Physics", "Chemistry", "Biology", "Mathematics", "Computer Science", "General Science"]
+        },
+        "preferredLevel": {
+          "type": "string",
+          "enum": ["School", "High School", "Beginner", "Advanced"]
+        },
+        "preferredStyle": {
+          "type": "string",
+          "enum": ["Simple", "Detailed", "Exam Preparation"]
+        },
+        "lessonsGenerated": {
+          "type": "number"
+        },
+        "quizzesCompleted": {
+          "type": "number"
+        },
+        "totalQuizCorrect": {
+          "type": "number"
+        },
+        "totalQuizQuestions": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "preferredSubject",
+        "preferredLevel",
+        "preferredStyle",
+        "lessonsGenerated",
+        "quizzesCompleted",
+        "totalQuizCorrect",
+        "totalQuizQuestions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedLesson": {
+      "title": "SavedLesson",
+      "description": "A complete AI-generated science lesson saved in a student's library.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["Physics", "Chemistry", "Biology", "Mathematics", "Computer Science", "General Science"]
+        },
+        "level": {
+          "type": "string",
+          "enum": ["School", "High School", "Beginner", "Advanced"]
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Beginner", "Intermediate", "Advanced"]
+        },
+        "style": {
+          "type": "string",
+          "enum": ["Simple", "Detailed", "Exam Preparation"]
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "quizCompleted": {
+          "type": "boolean"
+        },
+        "quizScore": {
+          "type": "number"
+        },
+        "introduction": {
+          "type": "string",
+          "maxLength": 6000
+        },
+        "definition": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "basicConcepts": {
+          "type": "array"
+        },
+        "detailedExplanation": {
+          "type": "string",
+          "maxLength": 12000
+        },
+        "howItWorks": {
+          "type": "array"
+        },
+        "typesAndClassifications": {
+          "type": "array"
+        },
+        "importantComponents": {
+          "type": "array"
+        },
+        "realLifeApplications": {
+          "type": "array"
+        },
+        "scientificExamples": {
+          "type": "array"
+        },
+        "advantagesAndDisadvantages": {
+          "type": "object"
+        },
+        "importantFacts": {
+          "type": "array"
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "keyTerms": {
+          "type": "array"
+        },
+        "faqs": {
+          "type": "array"
+        },
+        "quiz": {
+          "type": "array"
+        },
+        "formulas": {
+          "type": "array"
+        },
+        "flowchart": {
+          "type": "object"
+        },
+        "diagram": {
+          "type": "object"
+        },
+        "comparisonTable": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "topic",
+        "subject",
+        "level",
+        "difficulty",
+        "style",
+        "isFavorite",
+        "quizCompleted",
+        "introduction",
+        "definition",
+        "basicConcepts",
+        "detailedExplanation",
+        "howItWorks",
+        "typesAndClassifications",
+        "importantComponents",
+        "realLifeApplications",
+        "scientificExamples",
+        "advantagesAndDisadvantages",
+        "importantFacts",
+        "summary",
+        "keyTerms",
+        "faqs",
+        "quiz",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Records a student's completed quiz result for progress tracking.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lessonId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["Physics", "Chemistry", "Biology", "Mathematics", "Computer Science", "General Science"]
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Beginner", "Intermediate", "Advanced"]
+        },
+        "correctCount": {
+          "type": "number"
+        },
+        "totalCount": {
+          "type": "number"
+        },
+        "percentage": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "lessonId",
+        "topic",
+        "subject",
+        "difficulty",
+        "correctCount",
+        "totalCount",
+        "percentage",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores each authenticated student's learning preferences and progress counters."
+    },
+    "/users/{userId}/lessons/{lessonId}": {
+      "schema": { "$ref": "#/entities/SavedLesson" },
+      "description": "Stores generated science lessons owned by the student."
+    },
+    "/users/{userId}/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Stores completed quiz results owned by the student."
+    }
+  }
+}
